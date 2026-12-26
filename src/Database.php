@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Articles;
 
 use PDO;
+use PDOStatement;
 
 class Database
 {
@@ -29,7 +30,8 @@ class Database
     public function execute(string $sql, array $params = []): int
     {
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
+        $this->bindParams($stmt, $params);
+        $stmt->execute();
         return $stmt->rowCount();
     }
 
@@ -38,18 +40,32 @@ class Database
         return (int) $this->pdo->lastInsertId();
     }
 
-
     public function fetchAll(string $sql, array $params = []): array
     {
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
+        $this->bindParams($stmt, $params);
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 
     public function fetchOne(string $sql, array $params = []): ?array
     {
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
+        $this->bindParams($stmt, $params);
+        $stmt->execute();
         return $stmt->fetch() ?: null;
+    }
+
+    private function bindParams(PDOStatement $stmt, array $params): void
+    {
+        foreach ($params as $key => $value) {
+            $type = match (true) {
+                is_int($value) => PDO::PARAM_INT,
+                is_bool($value) => PDO::PARAM_BOOL,
+                $value === null => PDO::PARAM_NULL,
+                default => PDO::PARAM_STR,
+            };
+            $stmt->bindValue(is_int($key) ? $key + 1 : $key, $value, $type);
+        }
     }
 }

@@ -154,6 +154,59 @@ final class ArticleRepository
         return array_map(Article::fromRow(...), $rows);
     }
 
+    /**
+     * @return Article[]
+     */
+    public function getByCategory(
+        int $categoryId,
+        string $sort = 'date',
+        int $limit = 6,
+        int $offset = 0
+    ): array {
+        $orderBy = match ($sort) {
+            'views' => 'articles.views DESC, articles.id DESC',
+            default => 'articles.created_at DESC, articles.id DESC',
+        };
+
+        $query = <<<SQL
+            SELECT articles.id,
+                   articles.slug,
+                   articles.name,
+                   articles.description,
+                   articles.content,
+                   articles.views,
+                   articles.created_at,
+                   articles.cover_path
+            FROM articles
+            INNER JOIN articles_categories
+                ON articles_categories.article_id = articles.id
+            WHERE articles_categories.category_id = :category_id
+            ORDER BY {$orderBy}
+            LIMIT :limit OFFSET :offset
+        SQL;
+
+        $rows = $this->db->fetchAll($query, [
+            'category_id' => $categoryId,
+            'limit' => $limit,
+            'offset' => $offset,
+        ]);
+
+        return array_map(Article::fromRow(...), $rows);
+    }
+
+    public function countByCategory(int $categoryId): int
+    {
+        $query = <<<'SQL'
+            SELECT COUNT(*) AS total
+            FROM articles_categories
+            WHERE category_id = :category_id
+        SQL;
+
+        $row = $this->db->fetchOne($query, ['category_id' => $categoryId]);
+
+        return (int) ($row['total'] ?? 0);
+    }
+
     public function create(
         string $slug,
         string $name,

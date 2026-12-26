@@ -2,15 +2,24 @@
 
 declare(strict_types=1);
 
-use Smarty\Smarty;
+use Articles\Database;
+use Articles\Repository\ArticleRepository;
+use Articles\Repository\CategoryRepository;
+use Articles\Router;
+use Articles\View;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 $root = dirname(__DIR__);
 
-$smarty = new Smarty();
-$smarty->setTemplateDir($root . '/templates');
-$smarty->setCompileDir($root . '/storage/templates_c');
+$db = Database::fromEnv();
+$categoryRepository = new CategoryRepository($db);
+$articleRepository = new ArticleRepository($db);
+$view = new View($root . '/templates', $root . '/storage/templates_c');
 
-$smarty->assign('title', 'Hello World');
-$smarty->display('pages/index.tpl');
+$router = new Router(static fn () => $view->notFound());
+
+$registerRoutes = require $root . '/config/routes.php';
+$registerRoutes($router, $view);
+
+$router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');

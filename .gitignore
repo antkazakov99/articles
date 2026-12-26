@@ -2,3 +2,5 @@
 .env
 vendor/
 storage/
+node_modules/
+public/css/

@@ -237,6 +237,24 @@ final class ArticleRepository
         return $this->db->lastInsertId();
     }
 
+    /**
+     * @param int[] $categoryIds
+     */
+    public function attachCategories(int $articleId, array $categoryIds): void
+    {
+        $query = <<<'SQL'
+            INSERT IGNORE INTO articles_categories (article_id, category_id)
+            VALUES (:article_id, :category_id)
+        SQL;
+
+        foreach ($categoryIds as $categoryId) {
+            $this->db->execute($query, [
+                'article_id' => $articleId,
+                'category_id' => $categoryId,
+            ]);
+        }
+    }
+
     public function update(
         int $id,
         string $slug,

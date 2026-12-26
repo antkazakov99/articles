@@ -56,6 +56,20 @@ class Database
         return $stmt->fetch() ?: null;
     }
 
+    public function transaction(callable $callback): mixed
+    {
+        $this->pdo->beginTransaction();
+
+        try {
+            $result = $callback($this);
+            $this->pdo->commit();
+            return $result;
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
     private function bindParams(PDOStatement $stmt, array $params): void
     {
         foreach ($params as $key => $value) {

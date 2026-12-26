@@ -1,1 +1,76 @@
+@use 'reset';
 @use 'tokens' as *;
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: $font-sans;
+    font-size: $font-size-base;
+    line-height: $line-height-base;
+    color: $color-text;
+    background-color: $color-white;
+}
+
+%container {
+    width: 100%;
+    max-width: $bp-xl;
+    margin: 0 auto;
+    padding: 0 $space-16;
+
+    @media (min-width: $bp-sm) {
+        padding: 0 $space-24;
+    }
+
+    @media (min-width: $bp-lg) {
+        padding: 0 $space-32;
+    }
+}
+
+.header {
+    background-color: $color-primary;
+    color: $color-white;
+
+    &__container {
+        @extend %container;
+        padding-top: $space-16;
+        padding-bottom: $space-16;
+    }
+
+    &__brand {
+        font-size: $font-size-lg;
+        font-weight: 700;
+        text-decoration: none;
+        color: $color-white;
+    }
+}
+
+.main {
+    flex: 1 0 auto;
+    padding: $space-32 0 $space-64;
+
+    @media (min-width: $bp-lg) {
+        padding: $space-48 0 $space-64;
+    }
+
+    &__container {
+        @extend %container;
+    }
+}
+
+.footer {
+    background-color: $color-primary;
+    color: $color-white;
+
+    &__container {
+        @extend %container;
+        padding-top: $space-32;
+        padding-bottom: $space-32;
+        text-align: center;
+    }
+
+    &__copy {
+        font-size: $font-size-sm;
+        color: $color-on-primary-muted;
+    }
+}

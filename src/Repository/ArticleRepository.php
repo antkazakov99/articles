@@ -61,6 +61,53 @@ final class ArticleRepository
         return array_map(Article::fromRow(...), $rows);
     }
 
+    /**
+     * @return array<int, Article[]>
+     */
+    public function getLatestPerCategory(int $limit = 3): array
+    {
+        $query = <<<'SQL'
+            SELECT ranked.category_id,
+                   ranked.id,
+                   ranked.slug,
+                   ranked.name,
+                   ranked.description,
+                   ranked.content,
+                   ranked.views,
+                   ranked.created_at,
+                   ranked.cover_path
+            FROM (
+                SELECT articles_categories.category_id,
+                       articles.id,
+                       articles.slug,
+                       articles.name,
+                       articles.description,
+                       articles.content,
+                       articles.views,
+                       articles.created_at,
+                       articles.cover_path,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY articles_categories.category_id
+                           ORDER BY articles.created_at DESC, articles.id DESC
+                       ) AS row_num
+                FROM articles_categories
+                INNER JOIN articles ON articles.id = articles_categories.article_id
+            ) AS ranked
+            WHERE ranked.row_num <= :limit
+            ORDER BY ranked.category_id ASC, ranked.row_num ASC
+        SQL;
+
+        $rows = $this->db->fetchAll($query, ['limit' => $limit]);
+
+        $grouped = [];
+        foreach ($rows as $row) {
+            $categoryId = (int) $row['category_id'];
+            $grouped[$categoryId][] = Article::fromRow($row);
+        }
+
+        return $grouped;
+    }
+
     public function create(
         string $slug,
         string $name,

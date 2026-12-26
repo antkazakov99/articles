@@ -1,0 +1,33 @@
+@use 'tokens' as *;
+
+.category-section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-24;
+
+    &__header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: $space-16;
+    }
+
+    &__title {
+        font-size: $font-size-base;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: $color-primary;
+    }
+
+    &__all {
+        font-size: $font-size-sm;
+        color: $color-primary;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+
+        &:hover {
+            color: $color-text;
+        }
+    }
+}

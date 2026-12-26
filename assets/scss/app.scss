@@ -1,5 +1,7 @@
 @use 'reset';
 @use 'tokens' as *;
+@use 'article-card';
+@use 'home';
 
 body {
     min-height: 100vh;
@@ -55,6 +57,9 @@ body {
 
     &__container {
         @extend %container;
+        display: flex;
+        flex-direction: column;
+        gap: $space-64;
     }
 }
 

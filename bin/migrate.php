@@ -20,6 +20,6 @@ if ($query === false) {
     exit(1);
 }
 
-$database->exec($query);
+$database->execute($query);
 
 echo "Migration completed successfully.\n";

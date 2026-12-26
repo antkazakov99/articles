@@ -26,11 +26,16 @@ class Database
         );
     }
 
-    public function exec(string $query): int
+    public function execute(string $sql, array $params = []): int
     {
-        $stmt = $this->pdo->prepare($query);
-        $stmt->execute();
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
         return $stmt->rowCount();
+    }
+
+    public function lastInsertId(): int
+    {
+        return (int) $this->pdo->lastInsertId();
     }
 
 

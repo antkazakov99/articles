@@ -82,6 +82,24 @@ final class CategoryRepository
         return array_map(Category::fromRow(...), $rows);
     }
 
+    /**
+     * @return Category[]
+     */
+    public function getByArticleId(int $articleId): array
+    {
+        $query = <<<'SQL'
+            SELECT categories.id, categories.slug, categories.name, categories.description
+            FROM categories
+            INNER JOIN articles_categories ON articles_categories.category_id = categories.id
+            WHERE articles_categories.article_id = :article_id
+            ORDER BY categories.name ASC
+        SQL;
+
+        $rows = $this->db->fetchAll($query, ['article_id' => $articleId]);
+
+        return array_map(Category::fromRow(...), $rows);
+    }
+
     public function create(string $slug, string $name, string $description): int
     {
         $query = <<<'SQL'

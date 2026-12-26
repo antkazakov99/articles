@@ -8,16 +8,46 @@ use DateTimeImmutable;
 
 final class Article
 {
+    /**
+     * @param Category[] $categories
+     */
     public function __construct(
         public readonly int $id,
         public readonly string $slug,
         public readonly string $name,
         public readonly string $description,
         public readonly string $content,
-        public readonly int $views,
+        private int $views,
         public readonly DateTimeImmutable $createdAt,
         public readonly ?string $coverPath,
+        private array $categories = [],
     ) {}
+
+    public function getViews(): int
+    {
+        return $this->views;
+    }
+
+    public function incrementViews(): void
+    {
+        $this->views++;
+    }
+
+    /**
+     * @return Category[]
+     */
+    public function getCategories(): array
+    {
+        return $this->categories;
+    }
+
+    /**
+     * @param Category[] $categories
+     */
+    public function setCategories(array $categories): void
+    {
+        $this->categories = $categories;
+    }
 
     public static function fromRow(array $row): self
     {

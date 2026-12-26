@@ -108,6 +108,52 @@ final class ArticleRepository
         return $grouped;
     }
 
+    public function incrementViews(int $articleId): void
+    {
+        $query = <<<'SQL'
+            UPDATE articles
+            SET views = views + 1
+            WHERE id = :id
+        SQL;
+
+        $this->db->execute($query, ['id' => $articleId]);
+    }
+
+    /**
+     * @return Article[]
+     */
+    public function getSimilar(int $articleId, int $limit = 3): array
+    {
+        $query = <<<'SQL'
+            SELECT articles.id,
+                   articles.slug,
+                   articles.name,
+                   articles.description,
+                   articles.content,
+                   articles.views,
+                   articles.created_at,
+                   articles.cover_path,
+                   COUNT(DISTINCT similar_links.category_id) AS shared_categories
+            FROM articles
+            INNER JOIN articles_categories AS similar_links
+                ON similar_links.article_id = articles.id
+            INNER JOIN articles_categories AS current_links
+                ON current_links.category_id = similar_links.category_id
+            WHERE current_links.article_id = :article_id
+              AND articles.id <> current_links.article_id
+            GROUP BY articles.id
+            ORDER BY shared_categories DESC, articles.created_at DESC, articles.id DESC
+            LIMIT :limit
+        SQL;
+
+        $rows = $this->db->fetchAll($query, [
+            'article_id' => $articleId,
+            'limit' => $limit,
+        ]);
+
+        return array_map(Article::fromRow(...), $rows);
+    }
+
     public function create(
         string $slug,
         string $name,
